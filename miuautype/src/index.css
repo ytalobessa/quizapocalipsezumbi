@@ -1,0 +1,289 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --toxic: #39ff14;
+  --blood: #8b0000;
+  --blood-light: #c81e1e;
+  --hazard: #e8c400;
+  --rot: #0a0f0a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--rot);
+  color: #d8e6d0;
+  font-family: 'Special Elite', monospace;
+  /* grunge: manchas escuras de podridão espalhadas */
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% 10%, rgba(20, 40, 15, 0.55), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 85%, rgba(40, 10, 8, 0.4), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 70% 20%, rgba(15, 35, 12, 0.35), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 30% 80%, rgba(25, 45, 18, 0.3), transparent 70%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* ---------- ruído de grunge (SVG turbulence) sobre tudo ---------- */
+.grunge-noise::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- scanlines de TV velha + flicker CRT ---------- */
+.crt::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 41;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+  animation: crt-flicker 4s infinite steps(60);
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.6; }
+  94% { opacity: 1; }
+  97% { opacity: 0.8; }
+  98% { opacity: 1; }
+}
+
+/* ---------- título com glitch RGB ---------- */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glitch::before {
+  color: #ff2d55;
+  animation: glitch-shift-a 2.6s infinite steps(2);
+  clip-path: inset(20% 0 45% 0);
+  opacity: 0.85;
+}
+
+.glitch::after {
+  color: #17e9ff;
+  animation: glitch-shift-b 3.1s infinite steps(2);
+  clip-path: inset(55% 0 15% 0);
+  opacity: 0.85;
+}
+
+@keyframes glitch-shift-a {
+  0%, 88%, 100% { transform: translate(0, 0); }
+  90% { transform: translate(-4px, 2px); }
+  92% { transform: translate(3px, -1px); }
+  94% { transform: translate(-2px, 1px); }
+  96% { transform: translate(2px, 0); }
+}
+
+@keyframes glitch-shift-b {
+  0%, 84%, 100% { transform: translate(0, 0); }
+  86% { transform: translate(4px, -2px); }
+  89% { transform: translate(-3px, 2px); }
+  93% { transform: translate(2px, 1px); }
+  95% { transform: translate(-2px, -1px); }
+}
+
+/* ---------- glow verde tóxico ---------- */
+.toxic-glow {
+  color: var(--toxic);
+  text-shadow:
+    0 0 6px rgba(57, 255, 20, 0.9),
+    0 0 18px rgba(57, 255, 20, 0.55),
+    0 0 40px rgba(57, 255, 20, 0.3);
+}
+
+.toxic-box-glow {
+  box-shadow:
+    0 0 8px rgba(57, 255, 20, 0.5),
+    0 0 24px rgba(57, 255, 20, 0.25),
+    inset 0 0 10px rgba(57, 255, 20, 0.12);
+}
+
+/* ---------- cinta de perigo amarelo/preto ---------- */
+.hazard-tape {
+  height: 12px;
+  /* tile PNG embutido: renderiza igual no navegador e na captura do html2canvas */
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAAOCAIAAAD1x0j5AAAAZklEQVR42tXQsQ3AIBAEwYP8y6AYKnYD7oIGnNMAiSXLCAOBg/0t4DS6cJ1K2bRROaq2+30zmDlQSooulClbdKFcPwpRLqAc5QyKUn5CacoxFKgcQJnKHopVvqBk5QOFK28oXympAZK4VXMX2Q1WAAAAAElFTkSuQmCC') repeat-x;
+  background-size: auto 100%;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- cursor de terminal piscando ---------- */
+.term-cursor::after {
+  content: '█';
+  color: var(--toxic);
+  animation: blink 1.1s infinite steps(1);
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.term-flicker {
+  animation: term-flicker 3s infinite steps(30);
+}
+
+@keyframes term-flicker {
+  0%, 100% { opacity: 1; }
+  81% { opacity: 1; }
+  82% { opacity: 0.7; }
+  83% { opacity: 1; }
+  91% { opacity: 0.85; }
+  92% { opacity: 1; }
+}
+
+/* ---------- botões: tremor + glow no hover ---------- */
+.btn-shake:hover,
+.btn-shake:focus-visible {
+  animation: shake 0.35s linear infinite;
+  box-shadow:
+    0 0 12px rgba(57, 255, 20, 0.8),
+    0 0 32px rgba(57, 255, 20, 0.4);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1px, 1px); }
+  50% { transform: translate(1px, -1px); }
+  75% { transform: translate(-1px, -1px); }
+}
+
+/* ---------- transição de tela: fade sujo ---------- */
+.dirty-fade {
+  animation: dirty-fade 0.55s ease-out both;
+}
+
+@keyframes dirty-fade {
+  0% { opacity: 0; filter: contrast(2.2) brightness(1.6) saturate(0.2); transform: translateY(6px); }
+  35% { opacity: 0.7; filter: contrast(1.5) brightness(0.8); }
+  100% { opacity: 1; filter: none; transform: translateY(0); }
+}
+
+/* ---------- carimbo COMPATÍVEL ---------- */
+.stamp {
+  animation: stamp-in 0.5s cubic-bezier(0.2, 2.4, 0.4, 1) 0.5s both;
+  text-shadow: 0 0 10px rgba(200, 30, 30, 0.6);
+}
+
+@keyframes stamp-in {
+  0% { opacity: 0; transform: rotate(-12deg) scale(3.2); }
+  70% { opacity: 1; transform: rotate(-12deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(-12deg) scale(1); }
+}
+
+/* ---------- barra de progresso sangrenta ---------- */
+.blood-bar {
+  background: linear-gradient(to bottom, var(--blood-light), var(--blood) 60%, #5e0000);
+  box-shadow:
+    0 0 10px rgba(200, 30, 30, 0.7),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  transition: width 0.4s ease;
+}
+
+/* gotas pingando na ponta da barra */
+.blood-bar::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: -7px;
+  width: 5px;
+  height: 8px;
+  border-radius: 0 0 50% 50%;
+  background: var(--blood-light);
+  animation: drip 1.6s infinite ease-in;
+}
+
+@keyframes drip {
+  0% { transform: translateY(0) scaleY(0.4); opacity: 1; }
+  70% { transform: translateY(8px) scaleY(1); opacity: 1; }
+  100% { transform: translateY(14px) scaleY(1.1); opacity: 0; }
+}
+
+/* ---------- escorrimento de sangue no topo das telas ---------- */
+.blood-drips {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+}
+
+/* ---------- % gigante pulsando ---------- */
+.pct-pulse {
+  /* glow estático de base: mantém o brilho na captura do card, onde animações são congeladas */
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.8), 0 0 24px rgba(57, 255, 20, 0.4);
+  animation: pct-pulse 2s infinite ease-in-out;
+}
+
+@keyframes pct-pulse {
+  0%, 100% { text-shadow: 0 0 8px rgba(57, 255, 20, 0.8), 0 0 24px rgba(57, 255, 20, 0.4); }
+  50% { text-shadow: 0 0 16px rgba(57, 255, 20, 1), 0 0 48px rgba(57, 255, 20, 0.7); }
+}
+
+/* ---------- biohazard girando devagar ---------- */
+.bio-spin {
+  display: inline-block;
+  animation: bio-spin 14s linear infinite;
+}
+
+@keyframes bio-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- foco visível no teclado ---------- */
+:focus-visible {
+  outline: 3px solid var(--toxic);
+  outline-offset: 3px;
+}
+
+/* ---------- reduced motion: desliga tudo que treme ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .glitch::before,
+  .glitch::after {
+    display: none;
+  }
+  .btn-shake:hover,
+  .btn-shake:focus-visible {
+    animation: none;
+  }
+}
