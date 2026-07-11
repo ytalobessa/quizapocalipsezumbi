@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type RefObject } from 'react'
-import { ABERTURAS, MODELOS_PERGUNTA, PERGUNTAS, VIBES_INTRO, type Opcao } from './data'
+import { ABERTURAS, MODELOS_PERGUNTA, PERGUNTAS, VIBES_INTRO, PESSOAS, type Opcao } from './data'
 import {
   calcularRanking,
   fraseDoPorque,
@@ -10,7 +10,7 @@ import {
   type Resultado,
 } from './matching'
 
-type Tela = 'intro' | 'quiz' | 'resultado'
+type Tela = 'intro' | 'identify' | 'quiz' | 'resultado'
 
 /* ---------- efeito sonoro sutil de clique (fácil de desligar no botão 🔊) ---------- */
 let audioCtx: AudioContext | null = null
@@ -92,6 +92,7 @@ export default function App() {
   const [tela, setTela] = useState<Tela>('intro')
   const [respostas, setRespostas] = useState<Opcao[]>([])
   const [somLigado, setSomLigado] = useState(true)
+  const [testerName, setTesterName] = useState<string | null>(null)
   const dossieRef = useRef<HTMLDivElement>(null)
   const [compartilhando, setCompartilhando] = useState(false)
 
@@ -103,15 +104,18 @@ export default function App() {
     const vetor = montarVetor(respostas)
     const modo = sortearModo()
     const ranking = calcularRanking(vetor, modo)
-    const melhor = sortearParceiro(ranking)
+    // evita que o parceiro sorteado seja a mesma pessoa que está fazendo o teste
+    const rankingSemTester = testerName ? ranking.filter((r) => r.pessoa.n !== testerName) : ranking
+    const melhor = rankingSemTester.length > 0 ? sortearParceiro(rankingSemTester) : sortearParceiro(ranking)
     const seguintes = ranking.filter((r) => r !== melhor).slice(0, 3)
     return { modo, melhor, seguintes, porque: fraseDoPorque(vetor, melhor.pessoa.n, modo) }
-  }, [tela, respostas])
+  }, [tela, respostas, testerName])
 
   function iniciar() {
     tocarClique(somLigado)
     setRespostas([])
-    setTela('quiz')
+    setTesterName(null)
+    setTela('identify')
   }
 
   function responder(opcao: Opcao) {
@@ -201,6 +205,15 @@ export default function App() {
 
       <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pb-10 pt-20">
         {tela === 'intro' && <Intro onIniciar={iniciar} />}
+        {tela === 'identify' && (
+          <SelectSelf
+            onSelect={(nome) => {
+              tocarClique(somLigado)
+              setTesterName(nome)
+              setTela('quiz')
+            }}
+          />
+        )}
         {tela === 'quiz' && indicePergunta < PERGUNTAS.length && (
           <Quiz
             indice={indicePergunta}
@@ -306,6 +319,41 @@ function Intro({ onIniciar }: { onIniciar: () => void }) {
   )
 }
 
+function SelectSelf({ onSelect }: { onSelect: (nome: string) => void }) {
+  return (
+    <div className="dirty-fade flex flex-1 flex-col items-center justify-center text-center">
+      <h2 className="font-sub text-lg text-lime-100/90">Quem é você no dossiê do grupo?</h2>
+      <div className="mt-6 grid w-full max-w-md grid-cols-2 gap-3">
+        {PESSOAS.map((p) => (
+          <button
+            key={p.n}
+            type="button"
+            onClick={() => onSelect(p.n)}
+            className="btn-shake flex items-center gap-3 rounded border border-toxic/40 bg-black/60 p-3 text-left"
+          >
+            {p.img ? (
+              <img src={p.img} alt={p.n} className="h-10 w-10 rounded-full object-cover" />
+            ) : (
+              <div className="h-10 w-10 rounded-full bg-black/30 border border-toxic/40 flex items-center justify-center text-toxic">☣</div>
+            )}
+            <div className="flex flex-col text-left">
+              <span className="font-mono text-sm text-lime-100/90">{p.n}</span>
+              <span className="text-xs text-lime-100/70">{p.t}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="mt-6 font-mono text-sm text-red-400 underline"
+      >
+        Voltar
+      </button>
+    </div>
+  )
+}
+
 /* ================================ QUIZ ================================ */
 
 function Quiz({
@@ -320,9 +368,18 @@ function Quiz({
   const pergunta = PERGUNTAS[indice]
   const progresso = (indice / PERGUNTAS.length) * 100
   const letras = ['A', 'B', 'C', 'D']
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Remove focus do botão quando muda de pergunta
+  useMemo(() => {
+    const active = document.activeElement as HTMLElement
+    if (active && active.tagName === 'BUTTON' && containerRef.current?.contains(active)) {
+      active.blur()
+    }
+  }, [indice])
 
   return (
-    <div className="dirty-fade flex flex-1 flex-col" key={indice}>
+    <div className="dirty-fade flex flex-1 flex-col" key={indice} ref={containerRef}>
       <div className="flex items-center justify-between font-mono text-sm uppercase tracking-widest text-toxic">
         <span className="term-flicker">
           protocolo {String(indice + 1).padStart(2, '0')}/{PERGUNTAS.length}

@@ -83,6 +83,8 @@ export const PESSOAS: Pessoa[] = [
     f: '40% apostam nele numa briga no soco — e 50% que ele perderia tudo num cassino.', img: fotoJonas },
   { n: 'Rayane',    v: [8, 7, 7, 9, 6, 4],  t: 'A força que faz tudo acontecer e une o grupo.',
     f: 'Detetive do grupo (35,7%), convence qualquer pessoa de qualquer coisa (35,7%) e ainda é top 2 pra cuidar dos filhos de todos.', img: fotoRayane },
+  { n: 'Jessica',   v: [4, 5, 6, 5, 4, 3],  t: 'Uma presença serena e prática no grupo.',
+    f: 'Sem foto no dossiê.', img: undefined },
 ]
 
 // Variações da abertura da intro, sorteadas a cada carregamento
